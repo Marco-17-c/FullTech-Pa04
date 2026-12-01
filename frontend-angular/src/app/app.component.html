@@ -1,0 +1,131 @@
+<div style="max-width: 900px; margin: 24px auto; font-family: sans-serif; padding: 0 16px;">
+  <h1>FullTech - Panel Administrador (Angular 16)</h1>
+
+  <p *ngIf="message" style="padding: 8px 12px; background: #eef6ff; border: 1px solid #99c2ff; border-radius: 4px;">
+    {{ message }}
+  </p>
+
+  <section style="border: 1px solid #ddd; padding: 16px; border-radius: 6px; margin-bottom: 24px;">
+    <h2>{{ editingId ? 'Editar Producto' : 'Nuevo Producto' }}</h2>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <input
+        type="text"
+        [(ngModel)]="name"
+        placeholder="Nombre del producto"
+        style="padding: 8px; flex: 1; min-width: 200px;"
+      />
+      <input
+        type="number"
+        [(ngModel)]="price"
+        placeholder="Precio"
+        style="padding: 8px; width: 130px;"
+      />
+      <button
+        type="button"
+        (click)="saveProduct()"
+        style="padding: 8px 16px; background: #2563eb; color: #fff; border: none; border-radius: 4px; cursor: pointer;"
+      >
+        {{ editingId ? 'Actualizar' : 'Agregar' }}
+      </button>
+      <button
+        *ngIf="editingId"
+        type="button"
+        (click)="resetForm()"
+        style="padding: 8px 12px; background: #6b7280; color: #fff; border: none; border-radius: 4px; cursor: pointer;"
+      >
+        Cancelar
+      </button>
+    </div>
+  </section>
+
+  <section style="border: 1px solid #ddd; padding: 16px; border-radius: 6px; margin-bottom: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h2>Inventario de Productos ({{ products.length }})</h2>
+      <button type="button" (click)="loadProducts()" style="padding: 6px 12px; cursor: pointer;">Refrescar</button>
+    </div>
+
+    <table style="width: 100%; border-collapse: collapse; margin-top: 12px;">
+      <thead>
+        <tr style="border-bottom: 2px solid #ddd; text-align: left;">
+          <th style="padding: 8px;">Producto</th>
+          <th style="padding: 8px;">Precio</th>
+          <th style="padding: 8px;">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of products" style="border-bottom: 1px solid #eee;">
+          <td style="padding: 8px;">{{ p.name || p.title }}</td>
+          <td style="padding: 8px;">${{ p.price }}</td>
+          <td style="padding: 8px; display: flex; gap: 8px;">
+            <button
+              type="button"
+              (click)="editProduct(p)"
+              style="padding: 4px 10px; background: #f59e0b; color: #fff; border: none; border-radius: 4px; cursor: pointer;"
+            >
+              Editar
+            </button>
+            <button
+              type="button"
+              (click)="deleteProduct(p)"
+              style="padding: 4px 10px; background: #dc2626; color: #fff; border: none; border-radius: 4px; cursor: pointer;"
+            >
+              Eliminar
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section style="border: 1px solid #ddd; padding: 16px; border-radius: 6px;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h2>Pedidos Recibidos ({{ orders.length }})</h2>
+      <button type="button" (click)="loadOrders()" style="padding: 6px 12px; cursor: pointer;">Refrescar</button>
+    </div>
+
+    <div *ngIf="orders.length === 0" style="margin-top: 8px; color: #666;">
+      No hay pedidos registrados todavía.
+    </div>
+
+    <div
+      *ngFor="let o of orders; let i = index"
+      style="border: 1px solid #eee; padding: 12px; border-radius: 4px; margin-top: 10px;"
+    >
+      <div style="display: flex; justify-content: space-between; font-weight: bold;">
+        <span>Pedido #{{ (o._id || i + 1).toString().slice(-6) }}</span>
+        <span>Estado: {{ o.status || 'pendiente' }}</span>
+      </div>
+      <div style="font-size: 14px; margin: 6px 0;">
+        <span *ngFor="let item of o.items; let last = last">
+          {{ item.name || 'Producto' }} x{{ item.qty || 1 }}{{ !last ? ', ' : '' }}
+        </span>
+      </div>
+      <div><strong>Total: ${{ o.total }}</strong></div>
+      <div style="display: flex; gap: 8px; margin-top: 8px;">
+        <button
+          type="button"
+          (click)="updateOrderStatus(o, 'completado')"
+          style="padding: 4px 10px; background: #16a34a; color: #fff; border: none; border-radius: 4px; cursor: pointer;"
+        >
+          Marcar completado
+        </button>
+        
+        <button
+          type="button"
+          (click)="updateOrderStatus(o, 'cancelado')"
+          style="padding: 4px 10px; background: #dc2626; color: #fff; border: none; border-radius: 4px; cursor: pointer;"
+        >
+          Cancelar pedido
+        </button>
+
+        <button
+          type="button"
+          (click)="deleteOrder(o)"
+          style="padding: 4px 10px; background: #374151; color: #fff; border: none; border-radius: 4px; cursor: pointer;"
+        >
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
